@@ -96,7 +96,56 @@ class Tree:
         else:
             previous_node.left = Node(id, name)
 
-    def find_node(self, id: int):
+    def delete(self, id: int) -> None:
+        """
+        Deletes a student node given ID.
+
+        Args:
+            id: Student ID to be deleted
+
+        Note: if id not found, does nothing
+        """
+        current_node = self.root
+        if current_node == None:
+            return
+        while current_node.id != id:
+            previous_node = current_node
+            if id > current_node.id:
+                current_node = current_node.right
+                if current_node == None:
+                    return
+            else:
+                current_node = current_node.left
+                if current_node == None:
+                    return
+        if current_node.left == None and current_node.right == None:  # leaf node
+            if previous_node.left == current_node:
+                previous_node.left = None
+            else:
+                previous_node.right = None
+        elif current_node.left == None:  # only right child
+            if previous_node.left == current_node:
+                previous_node.left = current_node.right
+            else:
+                previous_node.right = current_node.right
+        elif current_node.right == None:  # only left child
+            if previous_node.left == current_node:
+                previous_node.left = current_node.left
+            else:
+                previous_node.right = current_node.left
+        else:  # two childs
+            # implementation replaces node with next-largest (leftmost node in right branch)
+            # possible to also implement in replacing node with next-smallest
+            # by default it would be the child
+            replacement = current_node.right
+            while replacement.left != None:
+                replacement = replacement.left
+            current_node.id, current_node.name = replacement.id, replacement.name
+            replacement.id += 0.5  # sentinel value
+            self.delete(replacement.id)
+            
+
+    def find_node(self, id: int) -> Node:
         """Find a student node by ID.
 
         Args:
@@ -183,5 +232,18 @@ if __name__ == "__main__":
         print(f"Find ID 999: Found node with id={node.id}, name={node.name}")
     else:
         print("Find ID 999: Not found")
+
+    # Test delete node
+    tree.delete(20)
+    print("Tree created with sample data:")
+    print(f"Preorder traversal: {tree.preorder()}")
+
+    tree.delete(30)
+    print("Tree created with sample data:")
+    print(f"Preorder traversal: {tree.preorder()}")
+
+    tree.delete(50)
+    print("Tree created with sample data:")
+    print(f"Preorder traversal: {tree.preorder()}")
 
     print("\nTest complete! Run 'python test_main.py' to run automated tests.")
